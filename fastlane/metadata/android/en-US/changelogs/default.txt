@@ -1,3 +1,1 @@
-• View trashed photos and videos in large
-• Pinch the top photo to open it full screen while zooming
-• Draw badge icons in their badge's content color
+• Announce only the day the notification opens
