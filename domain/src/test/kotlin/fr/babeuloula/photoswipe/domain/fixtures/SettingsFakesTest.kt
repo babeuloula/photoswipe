@@ -182,10 +182,13 @@ class SettingsFakesTest {
 
         val day = LocalDate.of(2026, 7, 15)
         notifier.notify(3, day)
-        notifier.notify(1, day.minusDays(1))
+        notifier.notify(1, day.minusDays(1), isToday = false)
 
         assertEquals(
-            listOf(FakeReminderNotifier.Sent(3, day), FakeReminderNotifier.Sent(1, day.minusDays(1))),
+            listOf(
+                FakeReminderNotifier.Sent(3, day),
+                FakeReminderNotifier.Sent(1, day.minusDays(1), isToday = false),
+            ),
             notifier.sent,
         )
         assertThrows<IllegalArgumentException> { notifier.notify(0, day) }

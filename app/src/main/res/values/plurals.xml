@@ -48,6 +48,10 @@
         <item quantity="one">%d memory to sort today</item>
         <item quantity="other">%d memories to sort today</item>
     </plurals>
+    <plurals name="reminder_title_catch_up">
+        <item quantity="one">%1$d memory to catch up from %2$s</item>
+        <item quantity="other">%1$d memories to catch up from %2$s</item>
+    </plurals>
     <plurals name="summary_trash_confirm_title">
         <item quantity="one">Move %d item to the trash?</item>
         <item quantity="other">Move %d items to the trash?</item>

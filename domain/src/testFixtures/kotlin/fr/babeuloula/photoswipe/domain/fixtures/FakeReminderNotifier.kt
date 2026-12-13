@@ -11,12 +11,14 @@ class FakeReminderNotifier : ReminderNotifier {
      *
      * @property toSortCount nombre de médias annoncés.
      * @property dayToSort jour dont la pile s'ouvre.
+     * @property isToday `true` si ce jour est aujourd'hui, `false` pour un jour à rattraper.
      * @property years années des souvenirs de ce jour, si elles sont connues.
      * @property preview souvenir montré en vignette, s'il y en a un.
      */
     data class Sent(
         val toSortCount: Int,
         val dayToSort: LocalDate,
+        val isToday: Boolean = true,
         val years: IntRange? = null,
         val preview: MediaItem? = null,
     )
@@ -29,10 +31,11 @@ class FakeReminderNotifier : ReminderNotifier {
     override fun notify(
         toSortCount: Int,
         dayToSort: LocalDate,
+        isToday: Boolean,
         years: IntRange?,
         preview: MediaItem?,
     ) {
         require(toSortCount > 0) { "a reminder must announce media to sort: $toSortCount" }
-        notifications += Sent(toSortCount, dayToSort, years, preview)
+        notifications += Sent(toSortCount, dayToSort, isToday, years, preview)
     }
 }

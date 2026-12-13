@@ -22,7 +22,8 @@ import javax.inject.Inject
 
 /**
  * [ReminderNotifier] sur les notifications Android (SPEC §3.6) : un canal dédié « Rappel
- * quotidien », un titre au pluriel (« 3 souvenirs à trier »), et un appui qui ouvre directement
+ * quotidien », un titre au pluriel (« 3 souvenirs à trier aujourd'hui », ou « 8 souvenirs à
+ * rattraper du 12 décembre » pour un jour précédent), et un appui qui ouvre directement
  * la pile du jour à trier, au-dessus de l'accueil. L'action « Reprogrammer » ouvre le sélecteur
  * d'heure du rappel d'aujourd'hui ([SnoozeReminderActivity]).
  * Sans permission de notification, rien n'est affiché.
@@ -38,6 +39,7 @@ class AndroidReminderNotifier
         override fun notify(
             toSortCount: Int,
             dayToSort: LocalDate,
+            isToday: Boolean,
             years: IntRange?,
             preview: MediaItem?,
         ) {
@@ -55,15 +57,26 @@ class AndroidReminderNotifier
                     .Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setColor(context.getColor(R.color.notification_accent))
-                    .setContentTitle(
-                        context.resources.getQuantityString(R.plurals.reminder_title, toSortCount, toSortCount),
-                    ).setContentText(text(dayToSort, years))
+                    .setContentTitle(title(toSortCount, dayToSort, isToday))
+                    .setContentText(text(dayToSort, years))
                     .setContentIntent(openHome)
                     .setAutoCancel(true)
                     .addAction(snoozeAction())
             preview?.let { thumbnail(it) }?.let { builder.setLargeIcon(it) }
             notificationManager.notify(NOTIFICATION_ID, builder.build())
         }
+
+        /** Titre du rappel : les médias à trier aujourd'hui, ou ceux du jour à rattraper, nommé. */
+        private fun title(
+            count: Int,
+            day: LocalDate,
+            isToday: Boolean,
+        ): String =
+            if (isToday) {
+                context.resources.getQuantityString(R.plurals.reminder_title, count, count)
+            } else {
+                context.resources.getQuantityString(R.plurals.reminder_title_catch_up, count, count, dayLabel(day))
+            }
 
         /**
          * Texte du rappel : « Des photos et vidéos prises un 6 novembre, de 2016 à 2025 », ou le
@@ -74,16 +87,18 @@ class AndroidReminderNotifier
             years: IntRange?,
         ): String {
             if (years == null) return context.getString(R.string.reminder_text)
-            val locale = context.resources.configuration.locales[0]
-            val date =
-                day.format(
-                    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale),
-                )
+            val date = dayLabel(day)
             return if (years.first == years.last) {
                 context.getString(R.string.reminder_text_year, date, years.first)
             } else {
                 context.getString(R.string.reminder_text_years, date, years.first, years.last)
             }
+        }
+
+        /** Jour sans l'année, dans la langue de l'app : « 6 novembre », « November 6 ». */
+        private fun dayLabel(day: LocalDate): String {
+            val locale = context.resources.configuration.locales[0]
+            return day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale))
         }
 
         /** Action « Reprogrammer » : le sélecteur d'heure du rappel d'aujourd'hui. */
