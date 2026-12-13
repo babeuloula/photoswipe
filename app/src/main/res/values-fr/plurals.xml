@@ -51,6 +51,11 @@
         <item quantity="many">%d de souvenirs à trier aujourd\'hui</item>
         <item quantity="other">%d souvenirs à trier aujourd\'hui</item>
     </plurals>
+    <plurals name="reminder_title_catch_up">
+        <item quantity="one">%1$d souvenir à rattraper du %2$s</item>
+        <item quantity="many">%1$d de souvenirs à rattraper du %2$s</item>
+        <item quantity="other">%1$d souvenirs à rattraper du %2$s</item>
+    </plurals>
     <plurals name="summary_trash_confirm_title">
         <item quantity="one">Mettre %d média à la corbeille ?</item>
         <item quantity="many">Mettre %d de médias à la corbeille ?</item>

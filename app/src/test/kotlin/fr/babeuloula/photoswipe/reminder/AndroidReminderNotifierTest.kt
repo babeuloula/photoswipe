@@ -69,6 +69,32 @@ class AndroidReminderNotifierTest {
     }
 
     @Test
+    fun `names the day to catch up instead of today when it is an earlier day`() {
+        notifier.notify(8, day, isToday = false)
+
+        assertEquals(
+            "8 memories to catch up from November 6",
+            posted().single().extras.getString(Notification.EXTRA_TITLE),
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun `names the day to catch up in French with its plural`() {
+        notifier.notify(1, day, isToday = false)
+        assertEquals(
+            "1 souvenir à rattraper du 6 novembre",
+            posted().single().extras.getString(Notification.EXTRA_TITLE),
+        )
+
+        notifier.notify(8, day, isToday = false)
+        assertEquals(
+            "8 souvenirs à rattraper du 6 novembre",
+            posted().single().extras.getString(Notification.EXTRA_TITLE),
+        )
+    }
+
+    @Test
     fun `cites the day and the years of the memories, in the app color`() {
         notifier.notify(3, day, years = 2016..2025)
 
